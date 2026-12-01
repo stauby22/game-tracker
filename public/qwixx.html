@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qwixx Scorecard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#ededee; --panel:#ffffff; --panel-2:#fafafa;
+    --line:#eeeeee; --line-mid:#e0e0e0; --line-strong:#111111;
+    --text:#111111; --text-dim:#5d5c63; --text-faint:#999999; --text-mute:#c4c4c4;
+    --accent:#e5341f; --accent-soft:#fdf3f2; --accent-border:#f3c4be;
+    --red:#e5341f; --yellow:#e0a100; --green:#2f8f5b; --blue:#2b6cb0;
+    --red-s:#fdeceb; --yellow-s:#fbf3df; --green-s:#e9f4ee; --blue-s:#eaf0f7;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:18px;}
+  .wrap{max-width:720px;margin:0 auto;}
+  header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+  h1{font-size:22px;font-weight:600;letter-spacing:-0.01em;}
+  h1 small{font-family:'DM Mono',monospace;font-size:12px;color:var(--text-faint);font-weight:400;margin-left:8px;}
+  .toolbar{display:flex;gap:8px;}
+  button{font-family:inherit;cursor:pointer;border:1px solid var(--line-mid);background:var(--panel);color:var(--text);border-radius:8px;padding:7px 12px;font-size:13px;transition:all .12s;}
+  button:hover{border-color:var(--line-strong);}
+  button:disabled{opacity:.4;cursor:default;}
+  button.ghost{background:transparent;color:var(--text-dim);}
+  .winner{background:var(--accent-soft);border:1px solid var(--accent-border);color:var(--accent);border-radius:14px;padding:14px;text-align:center;font-size:16px;font-weight:600;margin-bottom:14px;}
+  .winner small{display:block;font-family:'DM Mono',monospace;font-weight:400;font-size:12px;color:var(--text-dim);margin-top:4px;}
+  .locks{font-family:'DM Mono',monospace;font-size:11px;color:var(--text-faint);margin-bottom:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .locktag{padding:2px 8px;border-radius:20px;border:1px solid var(--line-mid);}
+  .card{background:var(--panel);border:1px solid var(--line-mid);border-radius:14px;padding:12px;margin-bottom:12px;}
+  .card.lead{border-color:var(--accent-border);box-shadow:0 0 0 3px var(--accent-soft);}
+  .pc-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;}
+  .pc-name input{font-family:inherit;font-size:16px;font-weight:600;border:none;background:transparent;color:var(--text);width:150px;border-bottom:1px dashed transparent;padding:2px 0;}
+  .pc-name input:focus{outline:none;border-bottom-color:var(--line-mid);}
+  .total{font-family:'DM Mono',monospace;font-size:26px;font-weight:500;line-height:1;display:flex;align-items:baseline;gap:8px;}
+  .total .rm{font-size:13px;color:var(--text-mute);cursor:pointer;border:1px solid var(--line-mid);border-radius:6px;padding:2px 7px;}
+  .row{display:grid;grid-template-columns:16px 1fr 34px;align-items:center;gap:7px;margin-bottom:5px;}
+  .swatch{width:14px;height:14px;border-radius:4px;}
+  .cells{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;}
+  .cell{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:12px;border-radius:5px;border:1px solid var(--line-mid);background:var(--panel-2);color:var(--text-dim);cursor:pointer;user-select:none;position:relative;}
+  .cell.marked{color:#fff;font-weight:500;}
+  .cell.marked::after{content:"";position:absolute;inset:3px;border-radius:3px;}
+  .cell.dead{opacity:.28;cursor:default;text-decoration:line-through;}
+  .cell.gated{opacity:.4;cursor:default;}
+  .cell.lock{font-size:11px;}
+  .rowscore{font-family:'DM Mono',monospace;font-size:13px;color:var(--text-dim);text-align:right;}
+  .pens{display:flex;align-items:center;gap:8px;margin-top:9px;font-family:'DM Mono',monospace;font-size:12px;color:var(--text-faint);}
+  .penbox{width:22px;height:22px;border-radius:5px;border:1px solid var(--line-mid);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--accent);font-size:12px;}
+  .penbox.on{background:var(--accent-soft);border-color:var(--accent-border);}
+  .foot{text-align:center;font-family:'DM Mono',monospace;font-size:11px;color:var(--text-mute);margin-top:18px;line-height:1.6;}
+  .r-red{color:var(--red);} .r-yellow{color:var(--yellow);} .r-green{color:var(--green);} .r-blue{color:var(--blue);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="/" style="display:inline-block;font-family:'DM Mono',monospace;font-size:12px;color:var(--text-faint);text-decoration:none;margin-bottom:14px;">&larr; Games</a>
+  <header>
+    <h1>Qwixx<small>cross off &middot; auto-scored</small></h1>
+    <div class="toolbar">
+      <button class="ghost" id="addPlayer">+ player</button>
+      <button class="ghost" id="newGame">New game</button>
+    </div>
+  </header>
+  <div id="winner"></div>
+  <div class="locks" id="locks"></div>
+  <div id="players"></div>
+  <div class="foot">Tap a number to cross it off (left to right). The last number locks the row — it needs 5+ marks first. Each penalty is −5; game ends at two locked rows or any player's 4th penalty.</div>
+</div>
+<script>
+const COLORS=[['red','--red'],['yellow','--yellow'],['green','--green'],['blue','--blue']];
+const ASC={red:true,yellow:true,green:false,blue:false};
+const MAXP=5, MINP=2;
+const DEFAULT_NAMES=['Player 1','Player 2','Player 3','Player 4','Player 5'];
+
+let state=load()||fresh();
+
+function fresh(){return {players:[mkP(0),mkP(1)]};}
+function mkRow(){return {marks:[]};}
+function mkP(i){return {name:DEFAULT_NAMES[i]||('Player '+(i+1)),penalties:0,rows:{red:mkRow(),yellow:mkRow(),green:mkRow(),blue:mkRow()}};}
+function save(){try{localStorage.setItem('qwixx',JSON.stringify(state));}catch(e){}}
+function load(){try{const s=localStorage.getItem('qwixx');const o=s?JSON.parse(s):null;return (o&&o.players&&o.players.length>=MINP)?o:null;}catch(e){return null;}}
+function cssColor(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+
+function tri(n){return n*(n+1)/2;}
+function cellValue(color,i){return ASC[color]?i+2:12-i;}
+function rowLocked(row){return row.marks.includes(10);}
+function globalLocked(color){return state.players.some(p=>rowLocked(p.rows[color]));}
+function lockedCount(){return COLORS.filter(([c])=>globalLocked(c)).length;}
+function rowScore(row){const n=row.marks.length+(rowLocked(row)?1:0);return tri(n);}
+function playerTotal(p){let t=0;COLORS.forEach(([c])=>t+=rowScore(p.rows[c]));return t-5*p.penalties;}
+function gameOver(){return lockedCount()>=2 || state.players.some(p=>p.penalties>=4);}
+
+function mark(pi,color,i){
+  const row=state.players[pi].rows[color];
+  const mx=row.marks.length?Math.max(...row.marks):-1;
+  if(row.marks.includes(i)){
+    if(i===mx){row.marks=row.marks.filter(x=>x!==i); save(); render();}
+    return; // can't toggle a middle mark
+  }
+  if(i<=mx) return;                         // dead (skipped) cell
+  if(globalLocked(color)) return;           // color locked table-wide
+  if(i===10 && row.marks.length<5) return;  // need 5 before locking
+  row.marks.push(i); row.marks.sort((a,b)=>a-b);
+  save(); render();
+}
+function togglePenalty(pi,idx){
+  const p=state.players[pi];
+  // clicking box idx (1-based) sets penalties to idx, or clears if already there
+  p.penalties = (p.penalties===idx) ? idx-1 : idx;
+  save(); render();
+}
+function addPlayer(){if(state.players.length>=MAXP)return;state.players.push(mkP(state.players.length));save();render();}
+function removePlayer(i){if(state.players.length<=MINP)return;state.players.splice(i,1);save();render();}
+function newGame(){if(!confirm('Start a new game? All scorecards reset.'))return;state.players.forEach((p,i)=>{Object.assign(p,{penalties:0,rows:{red:mkRow(),yellow:mkRow(),green:mkRow(),blue:mkRow()}});});save();render();}
+
+function rowHTML(pi,color){
+  const row=state.players[pi].rows[color];
+  const mx=row.marks.length?Math.max(...row.marks):-1;
+  const gl=globalLocked(color);
+  let cells='';
+  for(let i=0;i<11;i++){
+    const val=cellValue(color,i);
+    const marked=row.marks.includes(i);
+    let cls='cell';
+    if(marked) cls+=' marked';
+    else if(i<=mx) cls+=' dead';
+    else if(gl) cls+=' dead';
+    else if(i===10 && row.marks.length<5) cls+=' gated';
+    const bg=marked?`background:var(${'--'+color});border-color:var(${'--'+color})`:'';
+    cells+=`<div class="${cls}" style="${bg}" data-p="${pi}" data-c="${color}" data-i="${i}">${val}</div>`;
+  }
+  // lock cell
+  const locked=rowLocked(row);
+  let lc='cell lock';
+  if(locked) lc+=' marked';
+  else if(gl) lc+=' dead';
+  else if(row.marks.length<5) lc+=' gated';
+  const lbg=locked?`background:var(${'--'+color});border-color:var(${'--'+color})`:'';
+  cells+=`<div class="${lc}" style="${lbg}" data-p="${pi}" data-c="${color}" data-i="10">${locked?'🔒':'🔓'}</div>`;
+  return `<div class="row">
+    <div class="swatch" style="background:var(--${color})"></div>
+    <div class="cells">${cells}</div>
+    <div class="rowscore r-${color}">${rowScore(row)}</div>
+  </div>`;
+}
+
+function render(){
+  // leader / winner
+  const over=gameOver();
+  const totals=state.players.map((p,i)=>({i,name:p.name,total:playerTotal(p),pen:p.penalties}));
+  const sorted=[...totals].sort((a,b)=> b.total-a.total || a.pen-b.pen);
+  const leadIdx=sorted.length?sorted[0].i:-1;
+
+  const wEl=document.getElementById('winner');
+  wEl.innerHTML = over
+    ? `<div class="winner">${escapeHtml(sorted[0].name)} wins 🎲<small>${sorted.map(s=>escapeHtml(s.name)+' '+s.total).join('  ·  ')}</small></div>`
+    : '';
+
+  // locks status
+  const lEl=document.getElementById('locks');
+  const lockBits=COLORS.map(([c])=>`<span class="locktag" style="color:var(--${c});border-color:${globalLocked(c)?`var(--${c})`:'var(--line-mid)'}">${c}${globalLocked(c)?' 🔒':''}</span>`).join('');
+  lEl.innerHTML=`locked ${lockedCount()}/2 &nbsp; ${lockBits}`;
+
+  const box=document.getElementById('players');
+  box.innerHTML='';
+  state.players.forEach((p,pi)=>{
+    const card=document.createElement('div');
+    card.className='card'+(pi===leadIdx && (over|| totals[pi].total>0)?' lead':'');
+    let pens='';
+    for(let k=1;k<=4;k++) pens+=`<div class="penbox ${p.penalties>=k?'on':''}" data-pen="${pi}" data-k="${k}">−5</div>`;
+    const canRemove=state.players.length>MINP;
+    card.innerHTML=`
+      <div class="pc-top">
+        <div class="pc-name"><input value="${escapeAttr(p.name)}" data-name="${pi}" maxlength="18"></div>
+        <div class="total">${playerTotal(p)}${canRemove?`<span class="rm" data-remove="${pi}">remove</span>`:''}</div>
+      </div>
+      ${COLORS.map(([c])=>rowHTML(pi,c)).join('')}
+      <div class="pens">penalties ${pens} <span style="margin-left:auto;color:var(--text-mute)">− ${p.penalties*5}</span></div>
+    `;
+    box.appendChild(card);
+  });
+  document.getElementById('addPlayer').disabled=state.players.length>=MAXP;
+  wire();
+}
+
+function wire(){
+  document.querySelectorAll('.cell[data-i]').forEach(el=>{
+    if(el.classList.contains('dead')||el.classList.contains('gated')) return;
+    el.onclick=()=>mark(+el.dataset.p, el.dataset.c, +el.dataset.i);
+  });
+  document.querySelectorAll('[data-pen]').forEach(el=>el.onclick=()=>togglePenalty(+el.dataset.pen,+el.dataset.k));
+  document.querySelectorAll('[data-remove]').forEach(el=>el.onclick=()=>removePlayer(+el.dataset.remove));
+  document.querySelectorAll('[data-name]').forEach(inp=>inp.onchange=()=>{state.players[+inp.dataset.name].name=inp.value||('Player '+(+inp.dataset.name+1));save();render();});
+}
+function escapeHtml(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+function escapeAttr(s){return String(s).replace(/"/g,'&quot;');}
+
+document.getElementById('addPlayer').onclick=addPlayer;
+document.getElementById('newGame').onclick=newGame;
+render();
+</script>
+</body>
+</html>

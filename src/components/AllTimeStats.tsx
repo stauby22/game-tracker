@@ -18,6 +18,7 @@ export default function AllTimeStats({ history, onClear, onBack }: Props) {
     'mexican-train': {},
     'skip-bo': {},
     'cribbage': {},
+    'qwixx': {},
   };
 
   history.forEach((entry) => {
@@ -31,6 +32,7 @@ export default function AllTimeStats({ history, onClear, onBack }: Props) {
     'mexican-train': 'Mexican Train',
     'skip-bo': 'Skip-Bo',
     'cribbage': 'Cribbage',
+    'qwixx': 'Qwixx',
   };
 
   return (

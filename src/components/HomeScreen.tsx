@@ -11,6 +11,7 @@ const gameColors: Record<GameId, { bg: string; border: string; dot: string }> = 
   'mexican-train': { bg: 'bg-green-50', border: 'border-green-200', dot: 'bg-green-400' },
   'skip-bo': { bg: 'bg-purple-50', border: 'border-purple-200', dot: 'bg-purple-400' },
   'cribbage': { bg: 'bg-orange-50', border: 'border-orange-200', dot: 'bg-orange-400' },
+  'qwixx': { bg: 'bg-rose-50', border: 'border-rose-200', dot: 'bg-rose-400' },
 };
 
 const gameEmojis: Record<GameId, string> = {
@@ -19,6 +20,7 @@ const gameEmojis: Record<GameId, string> = {
   'mexican-train': '🚂',
   'skip-bo': '♠️',
   'cribbage': '♣️',
+  'qwixx': '🎲',
 };
 
 export default function HomeScreen({ onStartGame, onViewStats }: Props) {

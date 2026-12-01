@@ -1,4 +1,4 @@
-export type GameId = 'dirty-deuce' | 'phase-10' | 'mexican-train' | 'skip-bo' | 'cribbage';
+export type GameId = 'dirty-deuce' | 'phase-10' | 'mexican-train' | 'skip-bo' | 'cribbage' | 'qwixx';
 
 export interface PlayerRoundScore {
   player: string;
@@ -80,5 +80,13 @@ export const GAMES: GameMeta[] = [
     accent: 'border-orange-400',
     highWins: true,
     target: 121,
+  },
+  {
+    id: 'qwixx',
+    name: 'Qwixx',
+    tagline: 'Cross-off dice scorecard',
+    color: 'bg-rose-50',
+    accent: 'border-rose-400',
+    highWins: true,
   },
 ];

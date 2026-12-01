@@ -4,6 +4,7 @@ import { PHASE_10_CARD_VALUES, PHASE_10_RULES, PHASES } from '../games/phaseTen'
 import { MEXICAN_TRAIN_RULES } from '../games/mexicanTrain';
 import { SKIP_BO_RULES } from '../games/skipBo';
 import { CRIBBAGE_RULES } from '../games/cribbage';
+import { QWIXX_RULES } from '../games/qwixx';
 
 interface Props {
   gameId: GameId;
@@ -36,6 +37,7 @@ export default function RulesReference({ gameId, onClose }: Props) {
     'mexican-train': 'Mexican Train Rules',
     'skip-bo': 'Skip-Bo Rules',
     'cribbage': 'Cribbage Rules',
+    'qwixx': 'Qwixx Rules',
   };
 
   return (
@@ -97,6 +99,8 @@ export default function RulesReference({ gameId, onClose }: Props) {
                   ? MEXICAN_TRAIN_RULES
                   : gameId === 'skip-bo'
                   ? SKIP_BO_RULES
+                  : gameId === 'qwixx'
+                  ? QWIXX_RULES
                   : CRIBBAGE_RULES
               )}
             </div>

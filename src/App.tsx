@@ -21,9 +21,13 @@ export default function App() {
   const { history, addEntry, clearHistory } = useGameHistory();
 
   function handleSelectGame(gameId: GameId) {
-    // Cribbage opens the standalone visual pegging board instead of the tracker flow.
+    // Cribbage and Qwixx open their standalone interactive pages instead of the tracker flow.
     if (gameId === 'cribbage') {
       window.location.href = '/cribbage-board.html';
+      return;
+    }
+    if (gameId === 'qwixx') {
+      window.location.href = '/qwixx.html';
       return;
     }
     setPendingGameId(gameId);

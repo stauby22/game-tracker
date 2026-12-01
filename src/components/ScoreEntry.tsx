@@ -99,6 +99,7 @@ export default function ScoreEntry({
     'mexican-train': 'Mexican Train',
     'skip-bo': 'Skip-Bo',
     'cribbage': 'Cribbage',
+    'qwixx': 'Qwixx',
   };
 
   // Skip-Bo win tracker UI
